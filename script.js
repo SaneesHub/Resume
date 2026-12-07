@@ -1,6 +1,7 @@
 (function() {
     const slides = document.querySelectorAll('.slide');
-    const slidesContainer = document.getElementById('slides');
+    const slidesWrapper = document.getElementById('slidesContainer');
+    const slidesTrack = document.getElementById('slides');
     const dotsContainer = document.getElementById('dots');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
@@ -24,7 +25,7 @@
         if (index >= totalSlides) index = totalSlides - 1;
         if (index === currentIndex) return;
 
-        slidesContainer.style.transform = `translateX(-${index * 100}%)`;
+        slidesTrack.style.transform = `translateX(-${index * 100}%)`;
 
         slides[currentIndex].classList.remove('active');
         dots[currentIndex].classList.remove('active');
@@ -50,6 +51,50 @@
         if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
     });
 
-    slidesContainer.style.transform = 'translateX(0%)';
+    const SWIPE_THRESHOLD = 50;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchEndX = 0;
+    let touchEndY = 0;
+    let isSwiping = false;
+
+    slidesWrapper.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+        isSwiping = false;
+    }, { passive: true });
+
+    slidesWrapper.addEventListener('touchmove', (e) => {
+        if (!touchStartX) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+            isSwiping = true;
+        }
+    }, { passive: true });
+
+    slidesWrapper.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].clientX;
+        touchEndY = e.changedTouches[0].clientY;
+
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+
+        touchStartX = 0;
+        touchStartY = 0;
+
+        if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+        if (Math.abs(deltaX) < Math.abs(deltaY)) return;
+        if (!isSwiping) return;
+
+        if (deltaX < 0) {
+            goToSlide(currentIndex + 1);
+        } else {
+            goToSlide(currentIndex - 1);
+        }
+    }, { passive: true });
+
+    slidesTrack.style.transform = 'translateX(0%)';
     updateButtons();
 })();

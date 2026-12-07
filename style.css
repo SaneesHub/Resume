@@ -139,6 +139,7 @@ body {
     overflow: hidden;
     position: relative;
     border-radius: 24px;
+    touch-action: pan-y;
 }
 
 .slides {
@@ -481,7 +482,15 @@ body {
     width: 26px;
     border-radius: 6px;
 }
-
+.swipe-hint {
+    display: none;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #9d4edd;
+    padding: 4px 0 0;
+    opacity: 0.7;
+    letter-spacing: 0.3px;
+}
 @media (max-width: 760px) {
     .header {
         padding: 26px 22px;
@@ -514,6 +523,9 @@ body {
     .nav-btn {
         width: 42px;
         height: 42px;
+    }
+    .swipe-hint {
+        display: block;
     }
 }
 
